@@ -11,6 +11,8 @@ The custom integration adds two sensors:
 
 The integration polls the Vorrat API every five minutes. The API token is entered in Home Assistant's config flow and is sent only to the configured HTTPS server.
 
+When the built-in **Shopping list** integration is configured, products with a checked automatic-list option are added with `shopping_list.add_item` after stock reaches their saved minimum. An item is added once and becomes eligible again after it is completed or removed from Home Assistant's shopping list. The iOS app can also save an expiry date and schedule a local reminder for the day before; the date is shared through the server and shown on the dashboard.
+
 ### Install
 
 In Home Assistant, open **Marketplace → Browse → Add via link** and enter this repository URL. Install the **Vorrat** integration, then add it under **Settings → Devices & services → Add integration**. Enter the HTTPS Funnel URL and the API access token.
@@ -21,6 +23,6 @@ In Home Assistant, open **Marketplace → Browse → Add via link** and enter th
 
 ## API
 
-`GET /api/pantry` returns `{ "items": [...] }`. `PUT /api/pantry` replaces the list. Both routes require an `Authorization: Bearer <token>` header. The health endpoint exposes no pantry data.
+`GET /api/pantry` returns `{ "items": [...] }`. `PUT /api/pantry` replaces the list while retaining optional product metadata from older clients. Both routes require an `Authorization: Bearer <token>` header. `GET/PUT /api/catalog` synchronizes manually saved barcode names and categories. The health endpoint exposes no pantry data.
 
 Product lookups use Open Food Facts. Pantry data is stored by the user's own Vorrat server.
