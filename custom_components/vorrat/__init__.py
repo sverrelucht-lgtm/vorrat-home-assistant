@@ -19,6 +19,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: VorratConfigEntry) -> bo
         async_get_clientsession(hass),
         entry.data[CONF_URL],
         entry.data[CONF_TOKEN],
+        entry.entry_id,
     )
     await coordinator.async_config_entry_first_refresh()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
@@ -30,5 +31,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: VorratConfigEntry) -> b
     """Unload a Vorrat config entry."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
-        hass.data[DOMAIN].pop(entry.entry_id, None)
+        coordinator = hass.data[DOMAIN].pop(entry.entry_id, None)
+        if coordinator:
+            await coordinator.async_close()
     return unloaded
