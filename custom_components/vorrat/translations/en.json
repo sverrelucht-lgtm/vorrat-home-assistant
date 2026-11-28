@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Vorrat",
+        "description": "Enter your Vorrat server's public HTTPS address and access token.",
+        "data": {
+          "url": "Server URL",
+          "token": "Access token"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an HTTPS address without an extra path.",
+      "invalid_auth": "The access token was rejected.",
+      "cannot_connect": "Server is unreachable or returned invalid data."
+    },
+    "abort": {
+      "already_configured": "This Vorrat server is already configured."
+    }
+  }
+}
