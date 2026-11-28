@@ -19,9 +19,18 @@ from .const import CONF_TOKEN, DOMAIN
 def _validate_url(value: str) -> str:
     """Require a plain HTTPS server origin."""
     url = urlparse(value.strip())
-    if url.scheme != "https" or not url.hostname or url.path not in ("", "/"):
+    if (
+        url.scheme != "https"
+        or not url.hostname
+        or url.username
+        or url.password
+        or url.path not in ("", "/")
+        or url.query
+        or url.fragment
+    ):
         raise ValueError("invalid_url")
-    return f"https://{url.netloc}"
+    host = f"[{url.hostname}]" if ":" in url.hostname else url.hostname
+    return f"https://{host}{f':{url.port}' if url.port else ''}"
 
 
 async def _validate_input(hass: HomeAssistant, url: str, token: str) -> None:
