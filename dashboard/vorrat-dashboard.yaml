@@ -1,0 +1,27 @@
+title: Speisekammer
+views:
+  - title: Vorrat
+    path: vorrat
+    icon: mdi:food-apple
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: tile
+            entity: sensor.vorrat_produkte
+            name: Produkte
+            icon: mdi:food-apple
+          - type: tile
+            entity: sensor.vorrat_menge
+            name: Gesamtmenge
+            icon: mdi:counter
+      - type: markdown
+        title: In deiner Speisekammer
+        content: >-
+          {% set items = state_attr('sensor.vorrat_produkte', 'items') or [] %}
+          {% if items %}
+          {% for item in items %}
+          - **{{ item.name }}** · {{ item.quantity }} Stück · {{ item.category }}
+          {% endfor %}
+          {% else %}
+          Deine Speisekammer ist noch leer.
+          {% endif %}
