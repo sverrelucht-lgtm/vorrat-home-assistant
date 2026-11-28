@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vorrat verbinden",
+        "description": "Gib die öffentliche HTTPS-Adresse deines Vorrat-Servers und den Zugriffsschlüssel ein.",
+        "data": {
+          "url": "Server-Adresse",
+          "token": "Zugriffsschlüssel"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Bitte gib eine HTTPS-Adresse ohne zusätzlichen Pfad ein.",
+      "invalid_auth": "Der Zugriffsschlüssel wurde abgelehnt.",
+      "cannot_connect": "Server nicht erreichbar oder Antwort ungültig."
+    },
+    "abort": {
+      "already_configured": "Dieser Vorrat-Server ist bereits eingerichtet."
+    }
+  }
+}
