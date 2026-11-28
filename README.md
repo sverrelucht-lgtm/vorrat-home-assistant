@@ -11,7 +11,7 @@ The custom integration adds two sensors:
 
 The integration polls the Vorrat API every five minutes. The API token is entered in Home Assistant's config flow and is sent only to the configured HTTPS server.
 
-When the built-in **Shopping list** integration is configured, products with a checked automatic-list option are added with `shopping_list.add_item` after stock reaches their saved minimum. An item is added once and becomes eligible again after it is completed or removed from Home Assistant's shopping list. A separate per-product option can increase the pantry quantity by the selected number of packages when the list item is completed; disable it to leave the pantry unchanged. The iOS app also stores package size/unit and location (default **Speisekammer**), plus the last change time. Expiry dates sync through the server and can trigger a local iPhone reminder the day before.
+When the built-in **Shopping list** integration is configured, products with a checked automatic-list option are added with `shopping_list.add_item` when stock falls below their saved minimum. A checked item can add the selected number of packages back to the pantry; turn this off to keep the pantry unchanged. To avoid repeating an unchecked or completed item, it is added again only after stock rises to the minimum and later falls below it. The iOS app also stores package size/unit and location (default **Speisekammer**), plus the last change time. Expiry dates sync through the server and can trigger a local iPhone reminder the day before.
 
 ### Install
 
