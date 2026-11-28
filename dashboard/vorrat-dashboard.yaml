@@ -20,8 +20,9 @@ views:
           {% set items = state_attr('sensor.vorrat_produkte', 'items') or [] %}
           {% if items %}
           {% for item in items %}
-          - **{{ item.name }}** · {{ item.quantity }} Stück · {{ item.category }}
+          - **{{ item.name }}** · ×{{ item.quantity }} · {{ item.category }} · {{ item.location }}
             {% if item.minimum_quantity > 0 %}· Mindestbestand {{ item.minimum_quantity }}{% endif %}
+            {% if item.package_amount > 0 %}· {{ item.package_amount }} {{ item.package_unit }} pro Packung{% endif %}
             {% if item.expires_at %}· MHD {{ item.expires_at | float | timestamp_custom('%d.%m.%Y', true) }}{% endif %}
           {% endfor %}
           {% else %}
