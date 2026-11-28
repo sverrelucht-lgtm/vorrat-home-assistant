@@ -57,9 +57,14 @@ class VorratCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for item in items:
             if not isinstance(item, dict) or not str(item.get("name", "")).strip():
                 continue
+            minimum_quantity = item.get("minimumQuantity", 0)
+            try:
+                minimum_quantity = max(0, min(99, int(minimum_quantity or 0)))
+            except (TypeError, ValueError):
+                minimum_quantity = 0
             quantity = item.get("qty", item.get("quantity", 1))
             try:
-                quantity = max(1, int(quantity))
+                quantity = max(0 if minimum_quantity > 0 else 1, min(99, int(quantity)))
             except (TypeError, ValueError):
                 quantity = 1
             normalized.append(
@@ -68,7 +73,7 @@ class VorratCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     "category": str(item.get("category", "Sonstiges"))[:60],
                     "barcode": str(item.get("barcode", ""))[:32],
                     "quantity": quantity,
-                    "minimum_quantity": max(0, min(99, int(item.get("minimumQuantity", 0) or 0))),
+                    "minimum_quantity": minimum_quantity,
                     "auto_add_to_shopping_list": item.get("autoAddToShoppingList") is True,
                     "restock_from_shopping_list": item.get("restockFromShoppingList") is True,
                     "restock_quantity": max(1, min(99, int(item.get("restockQuantity", 1) or 1))),
@@ -91,8 +96,13 @@ class VorratCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         dirty = False
         for item in items:
             key = item["id"]
-            low = item["auto_add_to_shopping_list"] and item["minimum_quantity"] > 0 and item["quantity"] <= item["minimum_quantity"]
-            if not low or key in self._auto_added:
+            low = item["auto_add_to_shopping_list"] and item["minimum_quantity"] > 0 and item["quantity"] < item["minimum_quantity"]
+            if not low:
+                if key in self._auto_added:
+                    self._auto_added.pop(key, None)
+                    dirty = True
+                continue
+            if key in self._auto_added:
                 continue
             if not self.hass.services.has_service("shopping_list", "add_item"):
                 _LOGGER.debug("Home Assistant Shopping List is not set up; cannot add %s", item["name"])
@@ -120,7 +130,7 @@ class VorratCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _handle_shopping_event(self, event) -> None:
         """Optionally restock on completion and let the low-stock trigger run again."""
         data = event.data
-        if data.get("action") not in {"complete", "remove"}:
+        if data.get("action") != "complete":
             return
         name = (data.get("item") or {}).get("name")
         if not name or self._auto_added is None:
@@ -151,7 +161,7 @@ class VorratCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 except (ClientError, asyncio.TimeoutError, ValueError):
                     _LOGGER.exception("Could not update pantry after completing %s", details.get("name", key))
                     continue
-            if self._auto_added:
+            if self._auto_added and action == "complete" and isinstance(details, dict) and details.get("restock"):
                 self._auto_added.pop(key, None)
         if self._auto_added is not None:
             await self._auto_store.async_save(self._auto_added)
