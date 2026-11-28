@@ -21,7 +21,10 @@ views:
           {% if items %}
           {% for item in items %}
           - **{{ item.name }}** · {{ item.quantity }} Stück · {{ item.category }}
+            {% if item.minimum_quantity > 0 %}· Mindestbestand {{ item.minimum_quantity }}{% endif %}
+            {% if item.expires_at %}· MHD {{ item.expires_at | float | timestamp_custom('%d.%m.%Y', true) }}{% endif %}
           {% endfor %}
           {% else %}
           Deine Speisekammer ist noch leer.
           {% endif %}
+      - type: shopping-list
